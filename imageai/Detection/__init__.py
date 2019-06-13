@@ -1,11 +1,9 @@
 import cv2
-
 from imageai.Detection.keras_retinanet.models.resnet import resnet50_retinanet
 from imageai.Detection.keras_retinanet.utils.image import read_image_bgr, read_image_array, read_image_stream, \
     preprocess_image, resize_image
 from imageai.Detection.keras_retinanet.utils.visualization import draw_box, draw_caption
 from imageai.Detection.keras_retinanet.utils.colors import label_color
-
 import matplotlib.pyplot as plt
 import matplotlib.image as pltimage
 import numpy as np
@@ -76,7 +74,7 @@ class ObjectDetection:
                                  67: 'cell phone', 68: 'microwave', 69: 'oven', 70: 'toaster', 71: 'sink',
                                  72: 'refrigerator',
                                  73: 'book', 74: 'clock', 75: 'vase', 76: 'scissors', 77: 'teddy bear',
-                                 78: 'hair drier',
+                                 78: 'hair dryer',
                                  79: 'toothbrush'}
 
         # Unique instance variables for YOLOv3 and TinyYOLOv3 model
@@ -538,7 +536,7 @@ class ObjectDetection:
                       surfboard=False, tennis_racket=False,
                       bottle=False, wine_glass=False, cup=False, fork=False, knife=False, spoon=False, bowl=False,
                       banana=False, apple=False, sandwich=False, orange=False,
-                      broccoli=False, carrot=False, hot_dog=False, pizza=False, donot=False, cake=False, chair=False,
+                      broccoli=False, carrot=False, hot_dog=False, pizza=False, donut=False, cake=False, chair=False,
                       couch=False, potted_plant=False, bed=False,
                       dining_table=False, toilet=False, tv=False, laptop=False, mouse=False, remote=False,
                       keyboard=False, cell_phone=False, microwave=False,
@@ -567,7 +565,7 @@ class ObjectDetection:
                         giraffe, backpack, umbrella, handbag, tie, suitcase, frisbee, skis, snowboard,
                         sports_ball, kite, baseball_bat, baseball_glove, skateboard, surfboard, tennis_racket,
                         bottle, wine_glass, cup, fork, knife, spoon, bowl, banana, apple, sandwich, orange,
-                        broccoli, carrot, hot_dog, pizza, donot, cake, chair, couch, potted_plant, bed,
+                        broccoli, carrot, hot_dog, pizza, donut, cake, chair, couch, potted_plant, bed,
                         dining_table, toilet, tv, laptop, mouse, remote, keyboard, cell_phone, microwave,
                         oven, toaster, sink, refrigerator, book, clock, vase, scissors, teddy_bear, hair_dryer,
                         toothbrush]
@@ -581,7 +579,7 @@ class ObjectDetection:
                          "tennis racket",
                          "bottle", "wine glass", "cup", "fork", "knife", "spoon", "bowl", "banana", "apple", "sandwich",
                          "orange",
-                         "broccoli", "carrot", "hot dog", "pizza", "donot", "cake", "chair", "couch", "potted plant",
+                         "broccoli", "carrot", "hot dog", "pizza", "donut", "cake", "chair", "couch", "potted plant",
                          "bed",
                          "dining table", "toilet", "tv", "laptop", "mouse", "remote", "keyboard", "cell phone",
                          "microwave",
@@ -936,7 +934,7 @@ class VideoObjectDetection:
                                  67: 'cell phone', 68: 'microwave', 69: 'oven', 70: 'toaster', 71: 'sink',
                                  72: 'refrigerator',
                                  73: 'book', 74: 'clock', 75: 'vase', 76: 'scissors', 77: 'teddy bear',
-                                 78: 'hair drier',
+                                 78: 'hair dryer',
                                  79: 'toothbrush'}
 
         # Unique instance variables for YOLOv3 model
@@ -1107,7 +1105,7 @@ class VideoObjectDetection:
                                frame_detection_interval=1, minimum_percentage_probability=50, log_progress=False,
                                display_percentage_probability=True, display_object_name=True, save_detected_video=True,
                                per_frame_function=None, per_second_function=None, per_minute_function=None,
-                               video_complete_function=None, return_detected_frame=False):
+                               video_complete_function=None, return_detected_frame=False, detection_timeout = None):
 
         """
                     'detectObjectsFromVideo()' function is used to detect objects observable in the given video path or a camera input:
@@ -1170,6 +1168,8 @@ class VideoObjectDetection:
                             * return_detected_frame (optionally, False by default), option to obtain the return the last detected video frame into the per_per_frame_function,
                                                                                     per_per_second_function or per_per_minute_function
 
+                            * detection_timeout (optionally, None by default), option to state the number of seconds of a video that should be detected after which the detection function stop processing the video
+
 
 
 
@@ -1190,6 +1190,7 @@ class VideoObjectDetection:
                     :param per_minute_function:
                     :param video_complete_function:
                     :param return_detected_frame:
+                    :param detection_timeout:
                     :return output_video_filepath:
                     :return counting:
                     :return output_objects_array:
@@ -1239,10 +1240,24 @@ class VideoObjectDetection:
 
                     model = self.__model_collection[0]
 
+                    detection_timeout_count = 0
+                    video_frames_count = 0
+
+
                     while (input_video.isOpened()):
                         ret, frame = input_video.read()
 
                         if (ret == True):
+
+                            video_frames_count += 1
+                            if (detection_timeout != None):
+                                if ((video_frames_count % frames_per_second) == 0):
+                                    detection_timeout_count += 1
+
+
+                                if (detection_timeout_count >= detection_timeout):
+                                    break
+
 
                             output_objects_array = []
 
@@ -1448,10 +1463,23 @@ class VideoObjectDetection:
 
                     model = self.__model_collection[0]
 
+                    detection_timeout_count = 0
+                    video_frames_count = 0
+
                     while (input_video.isOpened()):
                         ret, frame = input_video.read()
 
                         if (ret == True):
+
+                            video_frames_count += 1
+                            if (detection_timeout != None):
+                                if((video_frames_count % frames_per_second) == 0):
+                                    detection_timeout_count += 1
+
+                                print(detection_timeout_count)
+                                print(video_frames_count)
+                                if(detection_timeout_count >= detection_timeout):
+                                    break
 
                             output_objects_array = []
 
@@ -1671,7 +1699,7 @@ class VideoObjectDetection:
                       surfboard=False, tennis_racket=False,
                       bottle=False, wine_glass=False, cup=False, fork=False, knife=False, spoon=False, bowl=False,
                       banana=False, apple=False, sandwich=False, orange=False,
-                      broccoli=False, carrot=False, hot_dog=False, pizza=False, donot=False, cake=False, chair=False,
+                      broccoli=False, carrot=False, hot_dog=False, pizza=False, donut=False, cake=False, chair=False,
                       couch=False, potted_plant=False, bed=False,
                       dining_table=False, toilet=False, tv=False, laptop=False, mouse=False, remote=False,
                       keyboard=False, cell_phone=False, microwave=False,
@@ -1700,7 +1728,7 @@ class VideoObjectDetection:
                         giraffe, backpack, umbrella, handbag, tie, suitcase, frisbee, skis, snowboard,
                         sports_ball, kite, baseball_bat, baseball_glove, skateboard, surfboard, tennis_racket,
                         bottle, wine_glass, cup, fork, knife, spoon, bowl, banana, apple, sandwich, orange,
-                        broccoli, carrot, hot_dog, pizza, donot, cake, chair, couch, potted_plant, bed,
+                        broccoli, carrot, hot_dog, pizza, donut, cake, chair, couch, potted_plant, bed,
                         dining_table, toilet, tv, laptop, mouse, remote, keyboard, cell_phone, microwave,
                         oven, toaster, sink, refrigerator, book, clock, vase, scissors, teddy_bear, hair_dryer,
                         toothbrush]
@@ -1714,7 +1742,7 @@ class VideoObjectDetection:
                          "tennis racket",
                          "bottle", "wine glass", "cup", "fork", "knife", "spoon", "bowl", "banana", "apple", "sandwich",
                          "orange",
-                         "broccoli", "carrot", "hot dog", "pizza", "donot", "cake", "chair", "couch", "potted plant",
+                         "broccoli", "carrot", "hot dog", "pizza", "donut", "cake", "chair", "couch", "potted plant",
                          "bed",
                          "dining table", "toilet", "tv", "laptop", "mouse", "remote", "keyboard", "cell phone",
                          "microwave",
@@ -1736,7 +1764,7 @@ class VideoObjectDetection:
                                      display_percentage_probability=True, display_object_name=True,
                                      save_detected_video=True, per_frame_function=None, per_second_function=None,
                                      per_minute_function=None, video_complete_function=None,
-                                     return_detected_frame=False):
+                                     return_detected_frame=False, detection_timeout = None):
 
         """
                             'detectObjectsFromVideo()' function is used to detect specific object(s) observable in the given video path or given camera live stream input:
@@ -1869,10 +1897,23 @@ class VideoObjectDetection:
 
                     model = self.__model_collection[0]
 
+                    detection_timeout_count = 0
+                    video_frames_count = 0
+
                     while (input_video.isOpened()):
                         ret, frame = input_video.read()
 
                         if (ret == True):
+
+                            video_frames_count += 1
+                            if (detection_timeout != None):
+                                if ((video_frames_count % frames_per_second) == 0):
+                                    detection_timeout_count += 1
+
+                                print(detection_timeout_count)
+                                print(video_frames_count)
+                                if (detection_timeout_count >= detection_timeout):
+                                    break
 
                             output_objects_array = []
 
@@ -2082,10 +2123,23 @@ class VideoObjectDetection:
 
                     model = self.__model_collection[0]
 
+                    detection_timeout_count = 0
+                    video_frames_count = 0
+
                     while (input_video.isOpened()):
                         ret, frame = input_video.read()
 
                         if (ret == True):
+
+                            video_frames_count += 1
+                            if (detection_timeout != None):
+                                if ((video_frames_count % frames_per_second) == 0):
+                                    detection_timeout_count += 1
+
+                                print(detection_timeout_count)
+                                print(video_frames_count)
+                                if (detection_timeout_count >= detection_timeout):
+                                    break
 
                             output_objects_array = []
 
