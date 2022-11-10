@@ -20,11 +20,11 @@ test_folder = dirname(os.path.abspath(__file__))
 )
 def test_recognition_model_mobilenetv2(image_input):
 
-    predictor = ImageClassification()
-    predictor.setModelTypeAsMobileNetV2()
-    predictor.setModelPath(os.path.join(test_folder, "data-models", "mobilenet_v2-b0353104.pth"))
-    predictor.loadModel()
-    predictions, probabilities = predictor.classifyImage(image_input=image_input)
+    classifier = ImageClassification()
+    classifier.setModelTypeAsMobileNetV2()
+    classifier.setModelPath(os.path.join(test_folder, "data-models", "mobilenet_v2-b0353104.pth"))
+    classifier.loadModel()
+    predictions, probabilities = classifier.classifyImage(image_input=image_input)
 
     assert isinstance(predictions, list)
     assert isinstance(probabilities, list)
@@ -42,11 +42,11 @@ def test_recognition_model_mobilenetv2(image_input):
 )
 def test_recognition_model_resnet(image_input):
 
-    predictor = ImageClassification()
-    predictor.setModelTypeAsResNet50()
-    predictor.setModelPath(os.path.join(test_folder, "data-models", "resnet50-19c8e357.pth"))
-    predictor.loadModel()
-    predictions, probabilities = predictor.classifyImage(image_input=image_input)
+    classifier = ImageClassification()
+    classifier.setModelTypeAsResNet50()
+    classifier.setModelPath(os.path.join(test_folder, "data-models", "resnet50-19c8e357.pth"))
+    classifier.loadModel()
+    predictions, probabilities = classifier.classifyImage(image_input=image_input)
 
     assert isinstance(predictions, list)
     assert isinstance(probabilities, list)
@@ -63,11 +63,11 @@ def test_recognition_model_resnet(image_input):
 )
 def test_recognition_model_inceptionv3(image_input):
 
-    predictor = ImageClassification()
-    predictor.setModelTypeAsInceptionV3()
-    predictor.setModelPath(os.path.join(test_folder, "data-models", "inception_v3_google-1a9a5a14.pth"))
-    predictor.loadModel()
-    predictions, probabilities = predictor.classifyImage(image_input=image_input)
+    classifier = ImageClassification()
+    classifier.setModelTypeAsInceptionV3()
+    classifier.setModelPath(os.path.join(test_folder, "data-models", "inception_v3_google-1a9a5a14.pth"))
+    classifier.loadModel()
+    predictions, probabilities = classifier.classifyImage(image_input=image_input)
 
     assert isinstance(predictions, list)
     assert isinstance(probabilities, list)
@@ -84,11 +84,11 @@ def test_recognition_model_inceptionv3(image_input):
 )
 def test_recognition_model_densenet(image_input):
 
-    predictor = ImageClassification()
-    predictor.setModelTypeAsDenseNet121()
-    predictor.setModelPath(os.path.join(test_folder, "data-models", "densenet121-a639ec97.pth"))
-    predictor.loadModel()
-    predictions, probabilities = predictor.classifyImage(image_input=image_input)
+    classifier = ImageClassification()
+    classifier.setModelTypeAsDenseNet121()
+    classifier.setModelPath(os.path.join(test_folder, "data-models", "densenet121-a639ec97.pth"))
+    classifier.loadModel()
+    predictions, probabilities = classifier.classifyImage(image_input=image_input)
 
     assert isinstance(predictions, list)
     assert isinstance(probabilities, list)
